@@ -1,0 +1,343 @@
+<template>
+
+    <lightning-card title="Institute Management System">
+
+        <div class="slds-is-relative main-container">
+
+            <div class="slds-p-around_medium">
+
+                <!-- DASHBOARD -->
+
+                <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+
+                    <!-- TOTAL -->
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+
+                        <article class="slds-card dashboard-card">
+
+                            <div class="slds-card__body slds-card__body_inner">
+
+                                <p class="slds-text-title_caps dashboard-title">
+                                    Total Students
+                                </p>
+
+                                <p class="slds-text-heading_large dashboard-number">
+                                    {totalStudents}
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <!-- ACTIVE -->
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+
+                        <article class="slds-card dashboard-card">
+
+                            <div class="slds-card__body slds-card__body_inner">
+
+                                <p class="slds-text-title_caps dashboard-title">
+                                    Active Students
+                                </p>
+
+                                <p class="slds-text-heading_large dashboard-number">
+                                    {activeStudents}
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <!-- INACTIVE -->
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+
+                        <article class="slds-card dashboard-card">
+
+                            <div class="slds-card__body slds-card__body_inner">
+
+                                <p class="slds-text-title_caps dashboard-title">
+                                    Inactive Students
+                                </p>
+
+                                <p class="slds-text-heading_large dashboard-number">
+                                    {inactiveStudents}
+                                </p>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTER SECTION -->
+
+                <div class="slds-grid slds-wrap slds-gutters filter-section">
+
+                    <!-- SEARCH -->
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+
+                        <lightning-input
+                            label="Search Student"
+                            type="text"
+                            placeholder="Search Student"
+                            onchange={handleSearch}>
+                        </lightning-input>
+
+                    </div>
+
+
+                    <!-- DEPARTMENT -->
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+
+                        <lightning-combobox
+                            label="Department"
+                            value={selectedDepartment}
+                            options={departmentOptions}
+                            onchange={handleDepartmentChange}>
+                        </lightning-combobox>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+
+                        <lightning-combobox
+                            label="Status"
+                            value={selectedStatus}
+                            options={statusOptions}
+                            onchange={handleStatusChange}>
+                        </lightning-combobox>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NEW STUDENT BUTTON -->
+
+                <div class="slds-m-bottom_medium">
+
+                    <lightning-button
+                        label="New Student"
+                        variant="brand"
+                        onclick={handleOpenModal}>
+                    </lightning-button>
+
+                </div>
+
+
+                <!-- STUDENT TABLE -->
+
+                <div class="table-section">
+
+                    <lightning-datatable
+                        key-field="id"
+                        data={students}
+                        columns={columns}
+                        sorted-by={sortedBy}
+                        sorted-direction={sortedDirection}
+                        onsort={handleSort}
+                        onrowaction={handleRowAction}>
+                    </lightning-datatable>
+
+                </div>
+
+
+                <!-- PAGINATION -->
+
+                <div class="pagination-section">
+
+                    <lightning-button
+                        label="Previous"
+                        onclick={handlePrevious}
+                        disabled={isFirstPage}>
+                    </lightning-button>
+
+                    <span class="page-info">
+                        Page {currentPage} of {totalPages}
+                    </span>
+
+                    <lightning-button
+                        label="Next"
+                        onclick={handleNext}
+                        disabled={isLastPage}>
+                    </lightning-button>
+
+                </div>
+
+            </div>
+
+
+            <!-- LOADING SPINNER -->
+
+            <template if:true={isLoading}>
+
+                <lightning-spinner
+                    alternative-text="Loading Students"
+                    size="medium">
+                </lightning-spinner>
+
+            </template>
+
+        </div>
+
+    </lightning-card>
+
+
+    <!-- CREATE STUDENT MODAL -->
+
+    <template if:true={isModalOpen}>
+
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            class="slds-modal slds-fade-in-open">
+
+            <div class="slds-modal__container">
+
+                <header class="slds-modal__header">
+
+                    <h2 class="slds-text-heading_medium">
+                        Create Student
+                    </h2>
+
+                </header>
+
+
+                <div class="slds-modal__content slds-p-around_medium">
+
+                    <lightning-record-edit-form
+                        object-api-name="student__c"
+                        onsuccess={handleSuccess}
+                        onerror={handleError}>
+
+                        <lightning-messages>
+                        </lightning-messages>
+
+
+                        <lightning-input-field
+                            field-name="student_Name__c">
+                        </lightning-input-field>
+
+
+                        <lightning-input-field
+                            field-name="Department__c">
+                        </lightning-input-field>
+
+
+                        <lightning-input-field
+                            field-name="Year__c">
+                        </lightning-input-field>
+
+
+                        <lightning-input-field
+                            field-name="Status__c">
+                        </lightning-input-field>
+
+
+                        <div class="slds-m-top_medium">
+
+                            <lightning-button
+                                type="submit"
+                                label="Save"
+                                variant="brand">
+                            </lightning-button>
+
+
+                            <lightning-button
+                                label="Cancel"
+                                class="slds-m-left_small"
+                                onclick={handleCloseModal}>
+                            </lightning-button>
+
+                        </div>
+
+                    </lightning-record-edit-form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <div class="slds-backdrop slds-backdrop_open">
+        </div>
+
+    </template>
+
+
+    <!-- DELETE CONFIRMATION MODAL -->
+
+    <template if:true={isDeleteModalOpen}>
+
+        <section
+            role="dialog"
+            tabindex="-1"
+            aria-modal="true"
+            class="slds-modal slds-fade-in-open">
+
+            <div class="slds-modal__container">
+
+                <header class="slds-modal__header">
+
+                    <h2 class="slds-text-heading_medium">
+                        Confirm Delete
+                    </h2>
+
+                </header>
+
+
+                <div class="slds-modal__content slds-p-around_medium">
+
+                    <p>
+                        Are you sure you want to delete
+                        <strong>{selectedStudentName}</strong>?
+                    </p>
+
+                </div>
+
+
+                <footer class="slds-modal__footer">
+
+                    <lightning-button
+                        label="Cancel"
+                        onclick={handleCancelDelete}>
+                    </lightning-button>
+
+
+                    <lightning-button
+                        label="Delete"
+                        variant="destructive"
+                        class="slds-m-left_small"
+                        onclick={handleConfirmDelete}>
+                    </lightning-button>
+
+                </footer>
+
+            </div>
+
+        </section>
+
+
+        <div class="slds-backdrop slds-backdrop_open">
+        </div>
+
+    </template>
+
+</template>
